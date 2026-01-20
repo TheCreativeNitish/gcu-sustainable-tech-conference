@@ -16,8 +16,7 @@ interface HierarchyCardProps { member: any; index: number; }
 interface MemberCardProps { member: any; }
 
 // 1. Hierarchy Card Style (Chief Patron, Patron, Conference Chair)
-// 1. Hierarchy Card Style (Chief Patron, Patron, Conference Chair)
-const HierarchyCard: React.FC<HierarchyCardProps> = ({ member, index }) => {
+const HierarchyCard = ({ member, index }: HierarchyCardProps) => {
     return (
         <div className="group relative flex flex-col md:flex-row items-center md:items-start gap-8 bg-white p-8 md:p-10 rounded-[24px] shadow-[0_10px_50px_rgba(74,14,14,0.08)] border border-gray-100 hover-lift animate-fade-in-up">
             {/* Numbered Indicator */}
@@ -56,7 +55,7 @@ const HierarchyCard: React.FC<HierarchyCardProps> = ({ member, index }) => {
 };
 
 // 2. Glass Accent Card Style (Program Chair)
-const GlassCard: React.FC<MemberCardProps> = ({ member }) => {
+const GlassCard = ({ member }: MemberCardProps) => {
     return (
         <div className="group relative glass-card p-8 rounded-[20px] border-l-4 border-l-accent hover-lift animate-fade-in-up">
             <div className="flex flex-col gap-6">
@@ -83,7 +82,7 @@ const GlassCard: React.FC<MemberCardProps> = ({ member }) => {
 };
 
 // 3. Clean Grid Card Style (Organizing / Technical Committee)
-const GridCard: React.FC<MemberCardProps> = ({ member }) => {
+const GridCard = ({ member }: MemberCardProps) => {
     return (
         <div className="group bg-white p-6 rounded-2xl border border-gray-100 shadow-[0_4px_20px_rgba(0,0,0,0.03)] hover-lift animate-fade-in-up">
             <div className="flex items-center gap-5">
