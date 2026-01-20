@@ -33,8 +33,8 @@ const Countdown: React.FC = () => {
   const formatNumber = (num: number) => num.toString().padStart(2, '0');
 
   return (
-    <div className="w-full max-w-4xl">
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-8 p-6 md:p-8 rounded-xl bg-primary/40 backdrop-blur-xl border border-white/10">
+    <div className="w-full max-w-3xl">
+      <div className="grid grid-cols-4 gap-2 md:gap-8 p-4 md:p-10 rounded-3xl bg-primary/40 backdrop-blur-xl border border-white/10 shadow-2xl">
         <TimeUnit value={formatNumber(timeLeft.days)} label="Days" />
         <TimeUnit value={formatNumber(timeLeft.hours)} label="Hours" border />
         <TimeUnit value={formatNumber(timeLeft.minutes)} label="Minutes" border />
@@ -45,9 +45,9 @@ const Countdown: React.FC = () => {
 };
 
 const TimeUnit: React.FC<{ value: string; label: string; border?: boolean }> = ({ value, label, border }) => (
-  <div className={`flex flex-col items-center ${border ? 'md:border-l border-white/10' : ''}`}>
-    <div className="text-4xl md:text-5xl font-black text-white mb-2">{value}</div>
-    <div className="text-[10px] md:text-xs font-bold uppercase tracking-[0.2em] text-accent/90">{label}</div>
+  <div className={`flex flex-col items-center justify-center ${border ? 'border-l border-white/5' : ''}`}>
+    <div className="text-xl sm:text-2xl md:text-5xl font-black text-white mb-1 md:mb-2">{value}</div>
+    <div className="text-[7px] sm:text-[9px] md:text-xs font-black uppercase tracking-[0.2em] text-accent/90">{label}</div>
   </div>
 );
 

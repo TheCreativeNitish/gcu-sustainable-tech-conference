@@ -27,3 +27,15 @@ export interface ChatMessage {
   role: 'user' | 'model';
   text: string;
 }
+
+export interface CommitteeMember {
+  name: string;
+  role?: string;
+  designation: string;
+  institution: string;
+}
+
+export interface CommitteeSection {
+  title: string;
+  members: CommitteeMember[];
+}

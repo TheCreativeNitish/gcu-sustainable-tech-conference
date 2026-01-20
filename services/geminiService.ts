@@ -21,23 +21,40 @@ Be professional, helpful, and concise. Answer questions about schedule, topics, 
 If asked about sustainability trends, relate them back to the conference tracks.
 `;
 
-let chatInstance: Chat | null = null;
+
+let chatInstance: any = null;
 
 export const getConferenceAssistant = () => {
   if (!chatInstance) {
-    const ai = new GoogleGenAI({ apiKey: process.env.API_KEY || '' });
-    chatInstance = ai.chats.create({
-      model: 'gemini-3-flash-preview',
+    // Vite uses define to replace process.env.API_KEY
+    const apiKey = process.env.API_KEY;
+
+    if (!apiKey || apiKey === "undefined") {
+      console.warn("GEMINI_API_KEY is not defined. Please check your .env file and restart the dev server.");
+    }
+
+    const genAI = new GoogleGenAI({ apiKey: apiKey || '' });
+    chatInstance = genAI.chats.create({
+      model: "gemini-1.5-flash",
       config: {
         systemInstruction: SYSTEM_INSTRUCTION,
-      },
+      }
     });
   }
   return chatInstance;
 };
 
 export const sendMessageToAssistant = async (message: string) => {
-  const assistant = getConferenceAssistant();
-  const response = await assistant.sendMessage({ message });
-  return response.text;
+  try {
+    const assistant = getConferenceAssistant();
+    const result = await assistant.sendMessage({ message });
+    return result.text;
+  } catch (error: any) {
+    console.error("Gemini API Error Detail:", {
+      message: error.message,
+      stack: error.stack,
+      error
+    });
+    throw error;
+  }
 };
