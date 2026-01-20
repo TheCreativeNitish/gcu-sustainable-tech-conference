@@ -1,5 +1,5 @@
 
-import { GoogleGenAI, Chat } from "@google/genai";
+import { GoogleGenerativeAI, ChatSession } from "@google/generative-ai";
 
 const SYSTEM_INSTRUCTION = `
 You are the GCU Conference Assistant for the "Innovations in Sustainable Technology" event.
@@ -22,24 +22,37 @@ If asked about sustainability trends, relate them back to the conference tracks.
 `;
 
 
-let chatInstance: any = null;
+let chatInstance: ChatSession | null = null;
 
 export const getConferenceAssistant = () => {
   if (!chatInstance) {
-    // Vite uses define to replace process.env.API_KEY
-    const apiKey = process.env.API_KEY;
+    // 1. Prioritize standard Vite env var (works on Netlify + Local if VITE_ prefix is used)
+    let apiKey = import.meta.env.VITE_GEMINI_API_KEY;
 
-    if (!apiKey || apiKey === "undefined") {
-      console.warn("GEMINI_API_KEY is not defined. Please check your .env file and restart the dev server.");
+    // 2. Fallback to process.env for compatibility with older setups or manual defines
+    if (!apiKey) {
+      apiKey = process.env.API_KEY || (process.env as any).GEMINI_API_KEY;
     }
 
-    const genAI = new GoogleGenAI({ apiKey: apiKey || '' });
-    chatInstance = genAI.chats.create({
-      model: "gemini-1.5-flash",
-      config: {
+    if (!apiKey || apiKey === "undefined") {
+      console.warn("GEMINI_API_KEY is not defined. Please check your .env file and ensure VITE_GEMINI_API_KEY is set.");
+      console.warn("If on Netlify, go to Site Settings > Environment Variables > Add Variable 'VITE_GEMINI_API_KEY'.");
+      return null;
+    }
+
+    try {
+      const genAI = new GoogleGenerativeAI(apiKey);
+      const model = genAI.getGenerativeModel({
+        model: "gemini-1.5-flash",
         systemInstruction: SYSTEM_INSTRUCTION,
-      }
-    });
+      });
+
+      chatInstance = model.startChat({
+        history: [],
+      });
+    } catch (e) {
+      console.error("Failed to initialize Gemini Client", e);
+    }
   }
   return chatInstance;
 };
@@ -47,8 +60,12 @@ export const getConferenceAssistant = () => {
 export const sendMessageToAssistant = async (message: string) => {
   try {
     const assistant = getConferenceAssistant();
-    const result = await assistant.sendMessage({ message });
-    return result.text;
+    if (!assistant) {
+      throw new Error("Chat assistant could not be initialized. Check API Key configuration.");
+    }
+    const result = await assistant.sendMessage(message);
+    const response = await result.response;
+    return response.text();
   } catch (error: any) {
     console.error("Gemini API Error Detail:", {
       message: error.message,
